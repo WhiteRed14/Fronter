@@ -147,9 +147,15 @@ void OptionBox::initializeOption()
 	// Fit the box to its content: wide enough for the longest entry, tall enough for every entry but no taller,
 	// so a row of short options stays compact. A control's size right after creation is not its final size on GTK,
 	// so ask the sizer instead, and count the holder's own border and margin, otherwise long labels get clipped.
+	//
+	// The bordered holder must grow too, not only this box: the box sizer adds it with proportion 1 but no Expand, so
+	// it takes its own minimum height (140 above) whatever room this box has, and a box with many entries (7 radio
+	// choices, or 5 under a two-line title) was cut off at the holder's bottom border. The holder's minimum is the
+	// content plus its 1 px border on each side; this box adds the 5 px margin around the holder.
 	const auto content = flexGridSizer->CalcMin();
-	const auto contentWidth = content.GetWidth() + 2 * 5 + 2;
-	const auto contentHeight = content.GetHeight() + 2 * 5 + 2;
-	SetMinSize(wxSize(std::max(contentWidth, GetMinWidth()), std::max(contentHeight, GetMinHeight())));
+	const auto holderWidth = std::max(content.GetWidth() + 2, boxHolder->GetMinWidth());
+	const auto holderHeight = std::max(content.GetHeight() + 2, boxHolder->GetMinHeight());
+	boxHolder->SetMinSize(wxSize(holderWidth, holderHeight));
+	SetMinSize(wxSize(std::max(holderWidth + 2 * 5, GetMinWidth()), std::max(holderHeight + 2 * 5, GetMinHeight())));
 	boxHolder->Layout();
 }
